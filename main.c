@@ -23,7 +23,41 @@ void i2c1_start(void){
 }
 
 
+void i2c1_add_write(uint8_t add){
+    I2C1->DR=(add<<1)|0;//FIRST WE SEND THE ADD to the data regiser to send and IMPORTANT NOTE: The R/W bit — 0 = Write, 1 = Read if its a write we or it by 0 if its read we or it by 1
+    while (!(I2C1->SR1&(1<<1)));//we wait until its send 
+    volatile uint8_t temp_var=(I2C1->SR1);//got this from the datasheet->This bit is cleared by software reading SR1 register followed reading SR2, or by hardware when PE = 0.
+    temp_var=(I2C1->SR2);
 
+}
+//so this i2c add read is the same as the i2c add write but whats the diff is that we or the add with 1 why ? i explained it inside the i2c1 add write func
+void i2c1_add_read(uint8_t add){
+    I2C1->DR=(add<<1)|1;
+    while (!(I2C1->SR1&(1<<1)));
+    volatile uint8_t temp_var=(I2C1->SR1);
+    temp_var=(I2C1->SR2);
+
+}
+void i2c1_data_write(uint8_t data){
+    I2C1->DR=(data)|0;//FIRST WE SEND THE ADD to the data regiser to send 
+    while (!(I2C1->SR1&(1<<7)));//we wait until its send 
+   
+    
+}
+void i2c1_stop(void){
+    I2C1->CR1|=(1<<9);//set stop bit 
+}
+uint8_t read_with_ack(void){
+    I2C1->CR1|=(1<<10);
+    while (!(I2C1->SR1&(1<<6)));//we wait until we receive the data
+    return I2C1->DR;
+    
+}
+uint8_t read_with_nack(void){
+     I2C1->CR1&=~(1<<10);//by clearing the ACK bit we geenrate a nack bc there is no dedicated nack bit 
+    while (!(I2C1->SR1&(1<<6)));//we wait until we receive the data
+    return I2C1->DR;
+}
 
 
 int main(void) {
